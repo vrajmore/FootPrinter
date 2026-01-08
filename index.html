@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <style>
+        * {
+            margin: 0;
+            color: rgb(45, 146, 51);
+        }
+
+        body {
+            background-color: rgba(0, 0, 0, 0.87);
+        }
+
+        .main {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        h1 {
+            font-size: 70px;
+            margin-bottom: 150px;
+        }
+
+        .btn {
+            font-size: 20px;
+            background-color: rgb(44, 46, 55);
+            border: 3px solid black;
+            border-radius: 30px;
+            height: 70px;
+            width: 250px;
+            margin: 5px;
+            transition-duration: 300ms;
+        }
+
+        .btn:hover {
+            font-size: 25px;
+            color: blanchedalmond;
+            background-color: rgb(153, 90, 8);
+            height: 75px;
+            width: 255px;
+            transition-duration: 300ms;
+            transform: rotateZ(-15deg);
+        }
+
+
+        #puship {
+            border: 0px solid black;
+        }
+
+        .enter {
+            font-size: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(0, 0, 0, 0.718);
+            padding: 27px;
+            border-radius: 40px;
+
+        }
+
+        input {
+            height: 30px;
+            width: 400px;
+            text-align: center;
+            font-size: large;
+            background-color: rgba(0, 0, 0, 0.425);
+            border-radius: 20px;
+            color: white;
+        }
+
+        .buttons {
+            display: block;
+
+
+        }
+        .robo{
+            position: fixed;
+            height: 100%;
+            width: 100;
+            bottom: 0%;
+            z-index: -1;
+            
+        }
+    </style>
+    <title>FOOTPRINTER</title>
+</head>
+
+<body>
+    <div class="main">
+        <spline-viewer class="robo" url="https://prod.spline.design/z-uYndGo1Wj3fO4t/scene.splinecode"></spline-viewer>
+
+        <h1>FootPrinter</h1>
+        <div class="enter">
+
+            <label for="ipadd">Domain/IP</label>
+            <input type="text" name="" id="ipadd"><br>
+            <input type="text" name="" readonly id="puship">
+        </div>
+        <div class="buttons">
+
+            <button type="button" class="btn" onclick="fetchIP()">GET IP</button>
+            <button type="button" class="btn" onclick="getdomain(`https://www.whois.com/whois/`)">WHO-IS</button><br>
+            <button type="button" class="btn"
+                onclick="getdomain(`https://sitereport.netcraft.com/?url=`)">NETCRAFT</button>
+            <button type="button" class="btn"
+                onclick="getdomain(`https://viewdns.info/portscan/?host=`)">VIEWDNS</button><br>
+            <button type="button" class="btn" onclick="getdomain(`https://www.google.com/search?q=inurl:`)">Google
+                Dork</button>
+            </div>
+    </div>
+</body>
+<script>
+    function sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+    async function getdomain(urll) {
+        await fetchIP();
+        await sleep(1000);
+        const dom = document.getElementById("ipadd").value.trim();
+        const url = urll.trim()
+        if (!dom) {
+            alert("enter valid domain or ip");
+            return;
+        } else {
+            window.open(`${url}${dom}`);
+        }
+    }
+
+    async function fetchIP() {
+        const domain = document.getElementById("ipadd").value.trim();
+        if (!domain) {
+            alert("Enter a valid domain");
+            return;
+        }
+
+        try {
+            const res = await fetch(`https://dns.google/resolve?name=${domain}&type=A`);
+            const data = await res.json();
+
+            if (data.Answer) {
+                const ips = data.Answer.map(a => a.data).join(", ");
+                document.getElementById("puship").value = ips;
+
+            } else {
+                alert("No IP found");
+            }
+        } catch (err) {
+            alert("Error fetching IP");
+        }
+    }
+
+
+</script>
+<script type="module" src="https://unpkg.com/@splinetool/viewer@1.12.32/build/spline-viewer.js"></script>
+
+</html>
